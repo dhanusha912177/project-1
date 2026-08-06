@@ -1,0 +1,153 @@
+# ==========================================================
+# IMAGE CLASSIFICATION USING SCIKIT-LEARN (NO TENSORFLOW)
+# Digits Dataset
+# ==========================================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+import joblib
+
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import classification_report
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import ConfusionMatrixDisplay
+
+# ==========================================================
+# LOAD DATASET
+# ==========================================================
+
+digits = load_digits()
+
+X = digits.data
+y = digits.target
+
+print("Dataset Loaded Successfully")
+print("Images :", X.shape[0])
+print("Features :", X.shape[1])
+
+# ==========================================================
+# SHOW SAMPLE IMAGES
+# ==========================================================
+
+plt.figure(figsize=(8,8))
+
+for i in range(9):
+    plt.subplot(3,3,i+1)
+    plt.imshow(digits.images[i], cmap="gray")
+    plt.title("Digit : " + str(y[i]))
+    plt.axis("off")
+
+plt.show()
+
+# ==========================================================
+# SPLIT DATA
+# ==========================================================
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.25,
+    random_state=15,
+    stratify=y
+)
+
+# ==========================================================
+# TRAIN MODEL
+# ==========================================================
+
+model = MLPClassifier(
+    hidden_layer_sizes=(128,64),
+    activation="relu",
+    solver="adam",
+    max_iter=500,
+    random_state=15
+)
+
+model.fit(X_train, y_train)
+
+# ==========================================================
+# TEST MODEL
+# ==========================================================
+
+prediction = model.predict(X_test)
+
+accuracy = accuracy_score(y_test, prediction)
+
+print("\nAccuracy :", accuracy)
+
+print("\nClassification Report\n")
+print(classification_report(y_test, prediction))
+
+# ==========================================================
+# CONFUSION MATRIX
+# ==========================================================
+
+cm = confusion_matrix(y_test, prediction)
+
+disp = ConfusionMatrixDisplay(
+    confusion_matrix=cm
+)
+
+disp.plot()
+
+plt.show()
+
+# ==========================================================
+# DIFFERENT EXAMPLES
+# ==========================================================
+
+sample_indexes = [3, 25, 60, 100, 200]
+
+for index in sample_indexes:
+
+    plt.figure(figsize=(3,3))
+
+    plt.imshow(
+        digits.images[index],
+        cmap="gray"
+    )
+
+    pred = model.predict(
+        [digits.data[index]]
+    )[0]
+
+    plt.title(
+        f"Actual : {digits.target[index]}\nPredicted : {pred}"
+    )
+
+    plt.axis("off")
+
+    plt.show()
+
+# ==========================================================
+# CUSTOM PREDICTION FUNCTION
+# ==========================================================
+
+def predict_digit(index):
+
+    image = digits.images[index]
+
+    pred = model.predict(
+        [digits.data[index]]
+    )[0]
+
+    print("\nImage Index :", index)
+    print("Actual Digit :", digits.target[index])
+    print("Predicted Digit :", pred)
+
+predict_digit(120)
+predict_digit(500)
+predict_digit(900)
+predict_digit(1500)
+
+# ==========================================================
+# SAVE MODEL
+# ==========================================================
+
+joblib.dump(model, "digit_classifier.pkl")
+
+print("\nModel Saved Successfully")
+print("Project Completed Successfully")

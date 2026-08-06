@@ -1,0 +1,193 @@
+# =====================================================
+# 🌳 Decision Tree Classifier (Modified Version)
+# Different Inputs & Different Predictions
+# =====================================================
+
+# Step 1: Import Libraries
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# =====================================================
+# Step 2: Load Dataset
+# =====================================================
+
+iris = load_iris()
+
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df["Species"] = iris.target
+
+print("=" * 50)
+print("IRIS DATASET")
+print("=" * 50)
+
+print("\nFirst 10 Records:\n")
+print(df.head(10))
+
+print("\nDataset Shape:", df.shape)
+
+print("\nTarget Classes:")
+print(iris.target_names)
+
+# =====================================================
+# Step 3: Prepare Data
+# =====================================================
+
+X = df.iloc[:, :-1]
+y = df["Species"]
+
+# Different Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.25,
+    random_state=15,
+    stratify=y
+)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# =====================================================
+# Step 4: Train Decision Tree
+# =====================================================
+
+model = DecisionTreeClassifier(
+    criterion="entropy",
+    max_depth=4,
+    min_samples_split=3,
+    random_state=15
+)
+
+model.fit(X_train, y_train)
+
+print("\nDecision Tree Model Trained Successfully!")
+
+# =====================================================
+# Step 5: Prediction
+# =====================================================
+
+y_pred = model.predict(X_test)
+
+# =====================================================
+# Step 6: Evaluation
+# =====================================================
+
+print("\n==============================")
+print("MODEL PERFORMANCE")
+print("==============================")
+
+accuracy = accuracy_score(y_test, y_pred)
+
+print("Accuracy : {:.2f}%".format(accuracy * 100))
+
+print("\nConfusion Matrix\n")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report\n")
+print(classification_report(y_test, y_pred))
+
+# =====================================================
+# Step 7: Decision Tree Plot
+# =====================================================
+
+plt.figure(figsize=(15,9))
+
+plot_tree(
+    model,
+    feature_names=iris.feature_names,
+    class_names=iris.target_names,
+    filled=True,
+    rounded=True,
+    fontsize=10
+)
+
+plt.title("Decision Tree Classifier")
+plt.show()
+
+# =====================================================
+# Step 8: Feature Importance Graph
+# =====================================================
+
+importance = model.feature_importances_
+
+plt.figure(figsize=(8,5))
+plt.bar(iris.feature_names, importance)
+plt.title("Feature Importance")
+plt.xlabel("Features")
+plt.ylabel("Importance")
+plt.xticks(rotation=20)
+plt.show()
+
+print("\nFeature Importance Values\n")
+
+for feature, value in zip(iris.feature_names, importance):
+    print(f"{feature:25} : {value:.4f}")
+
+# =====================================================
+# Step 9: Predict New Flower Samples
+# =====================================================
+
+new_samples = np.array([
+    [6.7, 3.1, 4.7, 1.5],   # Example 1
+    [5.9, 3.0, 5.1, 1.8],   # Example 2
+    [4.8, 3.4, 1.9, 0.2],   # Example 3
+    [7.2, 3.6, 6.1, 2.5],   # Example 4
+    [5.6, 2.7, 4.2, 1.3]    # Example 5
+])
+
+predictions = model.predict(new_samples)
+
+print("\n==============================")
+print("NEW SAMPLE PREDICTIONS")
+print("==============================")
+
+for i, sample in enumerate(new_samples):
+    print(f"\nFlower {i+1}")
+    print("Measurements :", sample)
+    print("Predicted Species :", iris.target_names[predictions[i]])
+
+# =====================================================
+# Step 10: Compare Actual vs Predicted
+# =====================================================
+
+comparison = pd.DataFrame({
+    "Actual": y_test.values,
+    "Predicted": y_pred
+})
+
+comparison["Actual"] = comparison["Actual"].map({
+    0: "Setosa",
+    1: "Versicolor",
+    2: "Virginica"
+})
+
+comparison["Predicted"] = comparison["Predicted"].map({
+    0: "Setosa",
+    1: "Versicolor",
+    2: "Virginica"
+})
+
+print("\nFirst 15 Prediction Results\n")
+print(comparison.head(15))
+
+# =====================================================
+# Step 11: Predict Probability
+# =====================================================
+
+print("\nPrediction Probabilities\n")
+
+probabilities = model.predict_proba(new_samples)
+
+for i in range(len(new_samples)):
+    print(f"\nFlower {i+1}")
+    print("Setosa     :", round(probabilities[i][0],3))
+    print("Versicolor :", round(probabilities[i][1],3))
+    print("Virginica  :", round(probabilities[i][2],3))
+
+print("\nProgram Executed Successfully.")
